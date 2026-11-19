@@ -1,0 +1,5 @@
+public enum Action {
+    ENFORCE_HONESTY,
+    ENCOURAGE_TRADE,
+    ENFORCE_FAIRNESS
+}
