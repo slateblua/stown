@@ -21,7 +21,7 @@ public class Simulation {
 
         for (int time = 1; time <= maxTime; time++) {
             Action action = strategy.choose(town);
-            town.apply(action, random);
+            town.apply(strategy, action, random);
 
             if (condition.isMet(town)) {
                 return new Result(time, true, town);

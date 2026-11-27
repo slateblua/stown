@@ -1,90 +1,75 @@
 import java.util.Random;
 
 public class Town {
-    private int trust = 50;
-    private int wealth = 50;
-    private int justice = 50;
-    private int stability = 50;
+    private double production = 0.50;
+    private double legal = 0.50;
+    private double trust = 0.50;
+    private double stability = 0.50;
 
-    public void apply(Action action, Random random) {
-        switch (action) {
-            case ENFORCE_HONESTY -> {
-                trust += 8;
-                wealth -= 3;
-                justice += 5;
-                stability += 1;
-            }
-            case ENCOURAGE_TRADE -> {
-                trust += 1;
-                wealth += 8;
-                stability += 2;
-            }
-            case ENFORCE_FAIRNESS -> {
-                trust += 2;
-                wealth -= 2;
-                justice += 8;
-                stability += 1;
-            }
-        }
+    private final LotkaVolterraSystem baseSystem = LotkaVolterraSystem.createDefault();
 
-        // Feedback effects.
-        wealth += Math.round((trust - 50) * 0.04f);
-        stability += Math.round(
-                (trust + justice - 100) * 0.03f
-        );
+    public Town() { }
 
-        // Random event: 20% probability per time unit.
-        if (random.nextDouble() < 0.20) {
-            int change = random.nextBoolean() ? 5 : -5;
-
-            switch (random.nextInt(4)) {
-                case 0 -> trust += change;
-                case 1 -> wealth += change;
-                case 2 -> justice += change;
-                case 3 -> stability += change;
-            }
-        }
-
-        trust = clamp(trust);
-        wealth = clamp(wealth);
-        justice = clamp(justice);
-        stability = clamp(stability);
+    public Town(double production, double legal, double trust, double stability) {
+        this.production = clamp(production);
+        this.legal = clamp(legal);
+        this.trust = clamp(trust);
+        this.stability = clamp(stability);
     }
 
-    public int getTrust() {
+    public void apply(Strategy strategy, Action action, Random random) {
+        LotkaVolterraSystem stepSystem = baseSystem.copy();
+
+        if (strategy != null) {
+            strategy.adjustCoefficients(this, action, stepSystem);
+        } else if (action != null) {
+            action.applyEffect(stepSystem);
+        }
+
+        double[] state = toStateArray();
+
+        double[] nextState = stepSystem.stepRK4(state, 1.0);
+
+        // Stochastic environmental perturbation: 20% probability per time unit
+        if (random.nextDouble() < 0.20) {
+            double change = random.nextBoolean() ? 0.05 : -0.05;
+            int factionIndex = random.nextInt(LotkaVolterraSystem.SIZE);
+            nextState[factionIndex] = clamp(nextState[factionIndex] + change);
+        }
+
+        this.production = clamp(nextState[Sector.PRODUCTION.index()]);
+        this.legal = clamp(nextState[Sector.LEGAL.index()]);
+        this.trust = clamp(nextState[Sector.TRUST.index()]);
+        this.stability = clamp(nextState[Sector.STABILITY.index()]);
+    }
+
+    public double[] toStateArray() {
+        return new double[]{production, legal, trust, stability};
+    }
+
+    public double getProduction() {
+        return production;
+    }
+
+    public double getLegal() {
+        return legal;
+    }
+
+    public double getTrust() {
         return trust;
     }
 
-    public int getWealth() {
-        return wealth;
-    }
-
-    public int getJustice() {
-        return justice;
-    }
-
-    public int getStability() {
+    public double getStability() {
         return stability;
     }
 
-    public int score() {
-        return (trust + wealth + justice + stability) / 4;
-    }
-
-    public boolean isThriving() {
-        return trust >= 40
-                && wealth >= 40
-                && justice >= 40
-                && stability >= 40;
-    }
-
-    private int clamp(int value) {
-        return Math.clamp(value, 0, 100);
+    private double clamp(double value) {
+        return Math.clamp(value, 0.0, 1.0);
     }
 
     @Override
     public String toString() {
-        return "Trust=%d, Wealth=%d, Justice=%d, Stability=%d"
-                .formatted(trust, wealth, justice, stability);
+        return "Production=%.2f, Legal=%.2f, Trust=%.2f, Stability=%.2f"
+                .formatted(production, legal, trust, stability);
     }
 }

@@ -15,26 +15,26 @@ public class Main {
                 new OutcomeCondition() {
                     @Override
                     public String name() {
-                        return "Prosperity >= 80";
+                        return "Production >= 0.80";
                     }
 
                     @Override
                     public boolean isMet(Town town) {
-                        return town.getWealth() >= 80;
+                        return town.getProduction() >= 0.80;
                     }
                 },
                 new OutcomeCondition() {
                     @Override
                     public String name() {
-                        return "All variables >= 60";
+                        return "All variables >= 0.60";
                     }
 
                     @Override
                     public boolean isMet(Town town) {
-                        return town.getTrust() >= 60
-                                && town.getWealth() >= 60
-                                && town.getJustice() >= 60
-                                && town.getStability() >= 60;
+                        return town.getTrust() >= 0.60
+                                && town.getProduction() >= 0.60
+                                && town.getLegal() >= 0.60
+                                && town.getStability() >= 0.60;
                     }
                 }
         );
