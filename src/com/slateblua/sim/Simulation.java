@@ -2,7 +2,6 @@ package com.slateblua.sim;
 
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import java.util.Random;
 
 public class Simulation {
 
@@ -38,11 +37,9 @@ public class Simulation {
     public Result run(
             Strategy strategy,
             OutcomeCondition condition,
-            int maxTime,
-            long seed
+            int maxTime
     ) {
         final Town town = new Town();
-        final Random random = new Random(seed);
 
         if (condition.isMet(town)) {
             return new Result(0, true, town);
@@ -50,7 +47,7 @@ public class Simulation {
 
         for (int time = 1; time <= maxTime; time++) {
             Action action = strategy.choose(town);
-            town.apply(strategy, action, random);
+            town.apply(strategy, action);
 
             if (condition.isMet(town)) {
                 return new Result(time, true, town);
@@ -76,7 +73,7 @@ public class Simulation {
         double sumStability = 0.0;
 
         for (int run = 0; run < runs; run++) {
-            Result result = run(strategy, condition, maxTime, run);
+            Result result = run(strategy, condition, maxTime);
             Town town = result.town();
             sumProduction += town.getProduction();
             sumLegal += town.getLegal();

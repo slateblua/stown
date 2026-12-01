@@ -19,7 +19,7 @@ public class Town {
         this.stability = clamp(stability);
     }
 
-    public void apply(Strategy strategy, Action action, Random random) {
+    public void apply(Strategy strategy, Action action) {
         LotkaVolterraSystem stepSystem = baseSystem.copy();
 
         if (strategy != null) {
