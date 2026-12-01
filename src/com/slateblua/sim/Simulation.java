@@ -1,6 +1,7 @@
 package com.slateblua.sim;
 
 import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import java.util.Random;
 
 public class Simulation {
@@ -13,8 +14,15 @@ public class Simulation {
             Strategy strategy,
             OutcomeCondition condition,
             int runs,
+            int maxTime,
             int successes,
-            long totalSuccessTime
+            long totalSuccessTime,
+            OptionalInt minSuccessTime,
+            OptionalInt maxSuccessTime,
+            double avgProduction,
+            double avgLegal,
+            double avgTrust,
+            double avgStability
     ) {
         public double successRate() {
             return runs == 0 ? 0.0 : 100.0 * successes / runs;
@@ -60,15 +68,48 @@ public class Simulation {
     ) {
         int successes = 0;
         long totalTime = 0;
+        int minTime = Integer.MAX_VALUE;
+        int maxSuccessTime = Integer.MIN_VALUE;
+        double sumProduction = 0.0;
+        double sumLegal = 0.0;
+        double sumTrust = 0.0;
+        double sumStability = 0.0;
 
         for (int run = 0; run < runs; run++) {
             Result result = run(strategy, condition, maxTime, run);
+            Town town = result.town();
+            sumProduction += town.getProduction();
+            sumLegal += town.getLegal();
+            sumTrust += town.getTrust();
+            sumStability += town.getStability();
+
             if (result.reached()) {
                 successes++;
-                totalTime += result.time();
+                int time = result.time();
+                totalTime += time;
+                if (time < minTime) {
+                    minTime = time;
+                }
+                if (time > maxSuccessTime) {
+                    maxSuccessTime = time;
+                }
             }
         }
 
-        return new Summary(strategy, condition, runs, successes, totalTime);
+        double divisor = runs == 0 ? 1.0 : runs;
+        return new Summary(
+                strategy,
+                condition,
+                runs,
+                maxTime,
+                successes,
+                totalTime,
+                successes == 0 ? OptionalInt.empty() : OptionalInt.of(minTime),
+                successes == 0 ? OptionalInt.empty() : OptionalInt.of(maxSuccessTime),
+                runs == 0 ? 0.0 : sumProduction / divisor,
+                runs == 0 ? 0.0 : sumLegal / divisor,
+                runs == 0 ? 0.0 : sumTrust / divisor,
+                runs == 0 ? 0.0 : sumStability / divisor
+        );
     }
 }
