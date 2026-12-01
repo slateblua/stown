@@ -32,13 +32,6 @@ public class Town {
 
         double[] nextState = stepSystem.stepRK4(state, 1.0);
 
-        // Stochastic environmental perturbation: 20% probability per time unit
-        if (random.nextDouble() < 0.20) {
-            double change = random.nextBoolean() ? 0.05 : -0.05;
-            int factionIndex = random.nextInt(LotkaVolterraSystem.SIZE);
-            nextState[factionIndex] = clamp(nextState[factionIndex] + change);
-        }
-
         this.production = clamp(nextState[Sector.PRODUCTION.index()]);
         this.legal = clamp(nextState[Sector.LEGAL.index()]);
         this.trust = clamp(nextState[Sector.TRUST.index()]);
