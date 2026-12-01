@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 import java.util.Random;
 
 public class Town {

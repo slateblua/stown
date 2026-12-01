@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 public enum Action {
     ENFORCE_HONESTY,
     ENCOURAGE_TRADE,

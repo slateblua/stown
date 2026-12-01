@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 import java.util.Arrays;
 
 public class LotkaVolterraSystem {

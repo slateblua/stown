@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 public enum Sector {
     PRODUCTION(0),
     LEGAL(1),

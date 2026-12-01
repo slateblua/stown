@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 public final class Strategies {
     private Strategies() {}
 

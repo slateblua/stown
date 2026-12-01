@@ -9,6 +9,6 @@ Written with Java SDK 21 using language level 21. If your installed Java version
 To compile and run from the command line:
 
 ```bash
-javac -d out/production/stown src/*.java
-java -cp out/production/stown Main
+javac -d out/production/stown -sourcepath src src/com/slateblua/game/Main.java
+java -cp out/production/stown com.slateblua.game.Main
 ```

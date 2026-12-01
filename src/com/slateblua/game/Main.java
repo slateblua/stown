@@ -1,10 +1,18 @@
+package com.slateblua.game;
+
+import com.slateblua.sim.OutcomeCondition;
+import com.slateblua.sim.Simulation;
+import com.slateblua.sim.Strategies;
+import com.slateblua.sim.Strategy;
+import com.slateblua.sim.Town;
+
 import java.util.List;
 
 public class Main {
-    public static void main(String[] args) {
-        int runs = 1000;
-        int maxTime = 100;
+    private static final int DEFAULT_RUNS = 1000;
+    private static final int DEFAULT_MAX_TIME = 100;
 
+    public static void main(String[] args) {
         final List<Strategy> strategies = List.of(
                 Strategies.economic(),
                 Strategies.justiceFirst(),
@@ -42,48 +50,39 @@ public class Main {
         final Simulation simulation = new Simulation();
 
         for (OutcomeCondition outcome : outcomes) {
-            System.out.println("\n" +
-                    "Outcome: " + outcome.name());
-
-            System.out.printf(
-                    "%-15s %12s %18s%n",
-                    "Strategy", "Success rate", "Avg. time to success"
-            );
+            printOutcomeHeader(outcome);
 
             for (Strategy strategy : strategies) {
-                int successes = 0;
-                long totalTime = 0;
-
-                for (int run = 0; run < runs; run++) {
-                    Simulation.Result result = simulation.run(
-                            strategy,
-                            outcome,
-                            maxTime,
-                            run
-                    );
-
-                    if (result.reached()) {
-                        successes++;
-                        totalTime += result.time();
-                    }
-                }
-
-                double successRate = 100.0 * successes / runs;
-
-                String averageTime = successes == 0
-                        ? "N/A"
-                        : String.format(
-                        "%.2f",
-                        (double) totalTime / successes
+                Simulation.Summary summary = simulation.runBatch(
+                        strategy,
+                        outcome,
+                        DEFAULT_RUNS,
+                        DEFAULT_MAX_TIME
                 );
-
-                System.out.printf(
-                        "%-15s %11.2f%% %18s%n",
-                        strategy.name(),
-                        successRate,
-                        averageTime
-                );
+                printSummaryRow(summary);
             }
         }
+    }
+
+    private static void printOutcomeHeader(OutcomeCondition outcome) {
+        System.out.println("\nOutcome: " + outcome.name());
+        System.out.printf(
+                "%-15s %12s %18s%n",
+                "Strategy", "Success rate", "Avg. time to success"
+        );
+    }
+
+    private static void printSummaryRow(Simulation.Summary summary) {
+        var avg = summary.averageTimeToSuccess();
+        String averageTime = avg.isPresent()
+                ? String.format("%.2f", avg.getAsDouble())
+                : "N/A";
+
+        System.out.printf(
+                "%-15s %11.2f%% %18s%n",
+                summary.strategy().name(),
+                summary.successRate(),
+                averageTime
+        );
     }
 }

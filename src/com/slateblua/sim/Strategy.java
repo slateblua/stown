@@ -1,3 +1,5 @@
+package com.slateblua.sim;
+
 public interface Strategy {
     String name();
 
