@@ -27,7 +27,7 @@ public class Main {
         };
 
         final Simulation.Summary summary = simulation.runBatch(
-                Strategies.economic(), outcomeCondition, DEFAULT_RUNS, DEFAULT_MAX_TIME
+                Strategies.economic, outcomeCondition, DEFAULT_RUNS, DEFAULT_MAX_TIME
         );
         // Formatted information about the run
         SimulationReport.print(System.out, DEFAULT_RUNS, DEFAULT_MAX_TIME, summary);
