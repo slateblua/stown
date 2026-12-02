@@ -1,5 +1,7 @@
 package com.slateblua.sim;
 
+import com.slateblua.sim.scenario.model.Scenario;
+
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Random;
@@ -93,7 +95,7 @@ public class Simulation {
             int maxTime,
             long seed
     ) {
-        final Town town = scenario.createInitialTown();
+        final Town town = new Town(scenario.initialSectors());
         final ShockModel shockModel = new ShockModel(scenario);
         final Random random = new Random();
 

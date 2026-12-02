@@ -1,5 +1,7 @@
 package com.slateblua.sim;
 
+import com.slateblua.sim.scenario.model.Scenario;
+
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;

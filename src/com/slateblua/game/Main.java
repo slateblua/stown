@@ -1,7 +1,8 @@
 package com.slateblua.game;
 
 import com.slateblua.sim.OutcomeCondition;
-import com.slateblua.sim.Scenario;
+import com.slateblua.sim.scenario.Scenarios;
+import com.slateblua.sim.scenario.model.Scenario;
 import com.slateblua.sim.Simulation;
 import com.slateblua.sim.SimulationReport;
 import com.slateblua.sim.Strategies;
@@ -19,7 +20,7 @@ public class Main {
         final Simulation simulation = new Simulation();
 
         final List<Scenario> scenarios = List.of(
-                Scenario.postCrisis()
+                Scenarios.postCrisis
         );
 
         final List<Strategy> strategies = Strategies.all();
