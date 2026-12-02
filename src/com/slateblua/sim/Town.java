@@ -1,7 +1,5 @@
 package com.slateblua.sim;
 
-import java.util.Random;
-
 public class Town {
     private double production = 0.50;
     private double legal = 0.50;
