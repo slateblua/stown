@@ -1,68 +1,89 @@
 package com.slateblua.sim;
 
+import java.util.Arrays;
+
+/**
+ * Pure domain state of a town across the four sectors in [0.0, 1.0].
+ * Simulation dynamics and stochastic shocks are handled by {@link Simulation}.
+ */
 public class Town {
-    private double production = 0.50;
-    private double legal = 0.50;
-    private double trust = 0.50;
-    private double stability = 0.50;
+    private final double[] sectors = new double[Sector.COUNT];
 
-    private final LotkaVolterraSystem baseSystem = LotkaVolterraSystem.createDefault();
-
-    public Town() { }
-
-    public Town(double production, double legal, double trust, double stability) {
-        this.production = clamp(production);
-        this.legal = clamp(legal);
-        this.trust = clamp(trust);
-        this.stability = clamp(stability);
+    public Town() {
+        Arrays.fill(sectors, 0.50);
     }
 
-    public void apply(Strategy strategy, Action action) {
-        LotkaVolterraSystem stepSystem = baseSystem.copy();
+    public Town(double production, double legal, double trust, double stability) {
+        sectors[Sector.PRODUCTION.index()] = clamp(production);
+        sectors[Sector.LEGAL.index()] = clamp(legal);
+        sectors[Sector.TRUST.index()] = clamp(trust);
+        sectors[Sector.STABILITY.index()] = clamp(stability);
+    }
 
-        if (strategy != null) {
-            strategy.adjustCoefficients(this, action, stepSystem);
-        } else if (action != null) {
-            action.applyEffect(stepSystem);
+    public Town(double[] initialSectors) {
+        if (initialSectors.length != Sector.COUNT) {
+            throw new IllegalArgumentException("Expected " + Sector.COUNT + " sectors");
         }
+        for (int i = 0; i < Sector.COUNT; i++) {
+            sectors[i] = clamp(initialSectors[i]);
+        }
+    }
 
-        double[] state = toStateArray();
+    public Town copy() {
+        return new Town(sectors);
+    }
 
-        double[] nextState = stepSystem.stepRK4(state, 1.0);
+    public double get(Sector sector) {
+        return sectors[sector.index()];
+    }
 
-        this.production = clamp(nextState[Sector.PRODUCTION.index()]);
-        this.legal = clamp(nextState[Sector.LEGAL.index()]);
-        this.trust = clamp(nextState[Sector.TRUST.index()]);
-        this.stability = clamp(nextState[Sector.STABILITY.index()]);
+    public void setState(double[] nextState) {
+        for (int i = 0; i < Sector.COUNT; i++) {
+            sectors[i] = clamp(nextState[i]);
+        }
+    }
+
+    public void applyDelta(double[] deltas) {
+        for (int i = 0; i < Sector.COUNT; i++) {
+            sectors[i] = clamp(sectors[i] + deltas[i]);
+        }
     }
 
     public double[] toStateArray() {
-        return new double[]{production, legal, trust, stability};
+        return Arrays.copyOf(sectors, Sector.COUNT);
     }
 
     public double getProduction() {
-        return production;
+        return sectors[Sector.PRODUCTION.index()];
     }
 
     public double getLegal() {
-        return legal;
+        return sectors[Sector.LEGAL.index()];
     }
 
     public double getTrust() {
-        return trust;
+        return sectors[Sector.TRUST.index()];
     }
 
     public double getStability() {
-        return stability;
+        return sectors[Sector.STABILITY.index()];
     }
 
-    private double clamp(double value) {
+    public double minSector() {
+        double min = Double.POSITIVE_INFINITY;
+        for (double v : sectors) {
+            if (v < min) min = v;
+        }
+        return min;
+    }
+
+    private static double clamp(double value) {
         return Math.clamp(value, 0.0, 1.0);
     }
 
     @Override
     public String toString() {
         return "Production=%.2f, Legal=%.2f, Trust=%.2f, Stability=%.2f"
-                .formatted(production, legal, trust, stability);
+                .formatted(getProduction(), getLegal(), getTrust(), getStability());
     }
 }

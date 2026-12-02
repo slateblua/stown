@@ -6,6 +6,8 @@ public enum Sector {
     TRUST(2),
     STABILITY(3);
 
+    public static final int COUNT = values().length;
+
     private final int index;
 
     Sector(int index) {
