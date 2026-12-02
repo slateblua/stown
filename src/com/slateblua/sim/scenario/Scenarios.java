@@ -3,6 +3,8 @@ package com.slateblua.sim.scenario;
 import com.slateblua.sim.scenario.model.Scenario;
 
 public class Scenarios {
+    private Scenarios() {}
+
     public static final Scenario baseline =
             new Scenario(
                     "Baseline",
